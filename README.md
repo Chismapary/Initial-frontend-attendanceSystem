@@ -12,6 +12,13 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+To get enpoints from backend, run:
+
+```bash
+npm run generate:api
+```
+You have to change the URL of backend swagger in package.json. Current URL is *http://localhost:5000/swagger/v1/swagger.json*
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
