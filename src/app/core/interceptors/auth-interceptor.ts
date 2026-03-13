@@ -1,47 +1,63 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth-service';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { catchError, filter, switchMap, take, throwError } from 'rxjs';
+import { API_ENDPOINTS } from '../constants/api-constants';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
 
-  console.log('--- INTERCEPTOR LOG ---');
-  console.log('URL de la petición:', req.url);
-  console.log('Token obtenido del service:', token);
+  // 1. Usar las constantes en lugar de "Magic Strings"
+  if (req.url.includes(API_ENDPOINTS.AUTH.LOGIN) || req.url.includes(API_ENDPOINTS.AUTH.REFRESH)) {
+    return next(req);
+  }
 
-  //Almacenar token
   let authReq = req;
   if (token) {
     authReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
+      setHeaders: { Authorization: `Bearer ${token}` },
     });
   }
 
-  //Enviar petición
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      //Token expirado
       if (error.status === 401) {
-        return authService.refreshToken().pipe(
-          switchMap((newToken: any) => {
-            const retryReq = req.clone({
-              setHeaders: {
-                Authorization: `Bearer ${newToken.token}`
-              }
-            });
-            return next(retryReq);
-          }),
-          catchError((err) => {
-            authService.logout();
-            return throwError(() => err);
-          })
-        );
+        if (!authService.isRefreshing) {
+          authService.isRefreshing = true;
+          authService.refreshTokenSubject.next(null);
+
+          return authService.refreshToken().pipe(
+            switchMap((newToken) => {
+              authService.isRefreshing = false;
+              authService.refreshTokenSubject.next(newToken.accessToken);
+
+              const retryReq = req.clone({
+                setHeaders: { Authorization: `Bearer ${newToken.accessToken}` },
+              });
+              return next(retryReq);
+            }),
+            catchError((err) => {
+              authService.isRefreshing = false;
+              authService.logout();
+              return throwError(() => err);
+            }),
+          );
+        } else {
+          // Escenario B: Esperar a que el token se refresque
+          return authService.refreshTokenSubject.pipe(
+            filter((newToken) => newToken !== null),
+            take(1),
+            switchMap((newToken) => {
+              const retryReq = req.clone({
+                setHeaders: { Authorization: `Bearer ${newToken}` },
+              });
+              return next(retryReq);
+            }),
+          );
+        }
       }
       return throwError(() => error);
-    })
+    }),
   );
 };

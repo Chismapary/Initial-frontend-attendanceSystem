@@ -1,0 +1,364 @@
+[1mdiff --git a/package-lock.json b/package-lock.json[m
+[1mindex 52a2f7c..c615953 100644[m
+[1m--- a/package-lock.json[m
+[1m+++ b/package-lock.json[m
+[36m@@ -349,22 +349,6 @@[m
+         "yarn": ">= 1.13.0"[m
+       }[m
+     },[m
+[31m-    "node_modules/@angular/animations": {[m
+[31m-      "version": "20.3.18",[m
+[31m-      "resolved": "https://registry.npmjs.org/@angular/animations/-/animations-20.3.18.tgz",[m
+[31m-      "integrity": "sha512-XFxgSyjfs0SRD2vQVFJljmM4z9nTvUoI8TRqSre/+l8D2FgzD5pG67Aj2BgDgpSFAUkIcI37G48ijK7a3ZZ3WA==",[m
+[31m-      "license": "MIT",[m
+[31m-      "peer": true,[m
+[31m-      "dependencies": {[m
+[31m-        "tslib": "^2.3.0"[m
+[31m-      },[m
+[31m-      "engines": {[m
+[31m-        "node": "^20.19.0 || ^22.12.0 || >=24.0.0"[m
+[31m-      },[m
+[31m-      "peerDependencies": {[m
+[31m-        "@angular/core": "20.3.18"[m
+[31m-      }[m
+[31m-    },[m
+     "node_modules/@angular/build": {[m
+       "version": "20.3.20",[m
+       "resolved": "https://registry.npmjs.org/@angular/build/-/build-20.3.20.tgz",[m
+[36m@@ -464,22 +448,6 @@[m
+         }[m
+       }[m
+     },[m
+[31m-    "node_modules/@angular/cdk": {[m
+[31m-      "version": "20.2.14",[m
+[31m-      "resolved": "https://registry.npmjs.org/@angular/cdk/-/cdk-20.2.14.tgz",[m
+[31m-      "integrity": "sha512-7bZxc01URbiPiIBWThQ69XwOxVduqEKN4PhpbF2AAyfMc/W8Hcr4VoIJOwL0O1Nkq5beS8pCAqoOeIgFyXd/kg==",[m
+[31m-      "license": "MIT",[m
+[31m-      "peer": true,[m
+[31m-      "dependencies": {[m
+[31m-        "parse5": "^8.0.0",[m
+[31m-        "tslib": "^2.3.0"[m
+[31m-      },[m
+[31m-      "peerDependencies": {[m
+[31m-        "@angular/common": "^20.0.0 || ^21.0.0",[m
+[31m-        "@angular/core": "^20.0.0 || ^21.0.0",[m
+[31m-        "rxjs": "^6.5.3 || ^7.4.0"[m
+[31m-      }[m
+[31m-    },[m
+     "node_modules/@angular/cli": {[m
+       "version": "20.3.20",[m
+       "resolved": "https://registry.npmjs.org/@angular/cli/-/cli-20.3.20.tgz",[m
+[36m@@ -9545,6 +9513,7 @@[m
+       "version": "8.0.0",[m
+       "resolved": "https://registry.npmjs.org/parse5/-/parse5-8.0.0.tgz",[m
+       "integrity": "sha512-9m4m5GSgXjL4AjumKzq1Fgfp3Z8rsvjRNbnkVwfu2ImRqE5D0LnY2QfDen18FSY9C573YU5XxSapdHZTZ2WolA==",[m
+[32m+[m[32m      "dev": true,[m
+       "license": "MIT",[m
+       "dependencies": {[m
+         "entities": "^6.0.0"[m
+[36m@@ -9598,6 +9567,7 @@[m
+       "version": "6.0.1",[m
+       "resolved": "https://registry.npmjs.org/entities/-/entities-6.0.1.tgz",[m
+       "integrity": "sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==",[m
+[32m+[m[32m      "dev": true,[m
+       "license": "BSD-2-Clause",[m
+       "engines": {[m
+         "node": ">=0.12"[m
+[1mdiff --git a/src/app/core/guards/auth-guard.ts b/src/app/core/guards/auth-guard.ts[m
+[1mindex 85cc1f6..b76dd69 100644[m
+[1m--- a/src/app/core/guards/auth-guard.ts[m
+[1m+++ b/src/app/core/guards/auth-guard.ts[m
+[36m@@ -1,15 +1,31 @@[m
+[31m-import { inject } from '@angular/core';[m
+ import { CanActivateFn, Router } from '@angular/router';[m
+[32m+[m[32mimport { inject } from '@angular/core';[m
+ import { AuthService } from '../services/auth-service';[m
+ [m
+ export const authGuard: CanActivateFn = (route, state) => {[m
+[31m-  const authService = inject(AuthService);[m
+   const router = inject(Router);[m
+[32m+[m[32m  const authService = inject(AuthService);[m
+ [m
+[31m-  if (authService.isAuthenticated()) {[m
+[31m-    return true;[m
+[31m-  } else {[m
+[31m-    router.navigate(['/login']);[m
+[32m+[m[32m  if (!authService.hasToken()) {[m
+[32m+[m[32m    router.navigate(['/login'], {[m
+[32m+[m[32m      queryParams: {[m
+[32m+[m[32m        returnUrl: state.url,[m
+[32m+[m[32m      },[m
+[32m+[m[32m    });[m
+     return false;[m
+   }[m
+[32m+[m
+[32m+[m[32m  const allowedRoles = route.data?.['roles'] as string[] | undefined;[m
+[32m+[m[32m  if (allowedRoles?.length) {[m
+[32m+[m[32m    const currentRole = authService.getUserRole();[m
+[32m+[m[32m    const hasAllowedRole =[m
+[32m+[m[32m      !!currentRole && allowedRoles.map((role) => role.toLowerCase()).includes(currentRole);[m
+[32m+[m
+[32m+[m[32m    if (!hasAllowedRole) {[m
+[32m+[m[32m      router.navigate(['/check-in']);[m
+[32m+[m[32m      return false;[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  return true;[m
+ };[m
+[1mdiff --git a/src/app/core/interceptors/auth-interceptor.ts b/src/app/core/interceptors/auth-interceptor.ts[m
+[1mindex 889502d..db238b1 100644[m
+[1m--- a/src/app/core/interceptors/auth-interceptor.ts[m
+[1m+++ b/src/app/core/interceptors/auth-interceptor.ts[m
+[36m@@ -1,47 +1,63 @@[m
+ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';[m
+ import { inject } from '@angular/core';[m
+ import { AuthService } from '../services/auth-service';[m
+[31m-import { catchError, switchMap, throwError } from 'rxjs';[m
+[32m+[m[32mimport { catchError, filter, switchMap, take, throwError } from 'rxjs';[m
+[32m+[m[32mimport { API_ENDPOINTS } from '../constants/api-constants';[m
+ [m
+ export const authInterceptor: HttpInterceptorFn = (req, next) => {[m
+   const authService = inject(AuthService);[m
+   const token = authService.getToken();[m
+ [m
+[31m-  console.log('--- INTERCEPTOR LOG ---');[m
+[31m-  console.log('URL de la petición:', req.url);[m
+[31m-  console.log('Token obtenido del service:', token);[m
+[32m+[m[32m  // 1. Usar las constantes en lugar de "Magic Strings"[m
+[32m+[m[32m  if (req.url.includes(API_ENDPOINTS.AUTH.LOGIN) || req.url.includes(API_ENDPOINTS.AUTH.REFRESH)) {[m
+[32m+[m[32m    return next(req);[m
+[32m+[m[32m  }[m
+ [m
+[31m-  //Almacenar token[m
+   let authReq = req;[m
+   if (token) {[m
+     authReq = req.clone({[m
+[31m-      setHeaders: {[m
+[31m-        Authorization: `Bearer ${token}`[m
+[31m-      }[m
+[32m+[m[32m      setHeaders: { Authorization: `Bearer ${token}` },[m
+     });[m
+   }[m
+ [m
+[31m-  //Enviar petición[m
+   return next(authReq).pipe([m
+     catchError((error: HttpErrorResponse) => {[m
+[31m-      //Token expirado[m
+       if (error.status === 401) {[m
+[31m-        return authService.refreshToken().pipe([m
+[31m-          switchMap((newToken: any) => {[m
+[31m-            const retryReq = req.clone({[m
+[31m-              setHeaders: {[m
+[31m-                Authorization: `Bearer ${newToken.token}`[m
+[31m-              }[m
+[31m-            });[m
+[31m-            return next(retryReq);[m
+[31m-          }),[m
+[31m-          catchError((err) => {[m
+[31m-            authService.logout();[m
+[31m-            return throwError(() => err);[m
+[31m-          })[m
+[31m-        );[m
+[32m+[m[32m        if (!authService.isRefreshing) {[m
+[32m+[m[32m          authService.isRefreshing = true;[m
+[32m+[m[32m          authService.refreshTokenSubject.next(null);[m
+[32m+[m
+[32m+[m[32m          return authService.refreshToken().pipe([m
+[32m+[m[32m            switchMap((newToken) => {[m
+[32m+[m[32m              authService.isRefreshing = false;[m
+[32m+[m[32m              authService.refreshTokenSubject.next(newToken.accessToken);[m
+[32m+[m
+[32m+[m[32m              const retryReq = req.clone({[m
+[32m+[m[32m                setHeaders: { Authorization: `Bearer ${newToken.accessToken}` },[m
+[32m+[m[32m              });[m
+[32m+[m[32m              return next(retryReq);[m
+[32m+[m[32m            }),[m
+[32m+[m[32m            catchError((err) => {[m
+[32m+[m[32m              authService.isRefreshing = false;[m
+[32m+[m[32m              authService.logout();[m
+[32m+[m[32m              return throwError(() => err);[m
+[32m+[m[32m            }),[m
+[32m+[m[32m          );[m
+[32m+[m[32m        } else {[m
+[32m+[m[32m          // Escenario B: Esperar a que el token se refresque[m
+[32m+[m[32m          return authService.refreshTokenSubject.pipe([m
+[32m+[m[32m            filter((newToken) => newToken !== null),[m
+[32m+[m[32m            take(1),[m
+[32m+[m[32m            switchMap((newToken) => {[m
+[32m+[m[32m              const retryReq = req.clone({[m
+[32m+[m[32m                setHeaders: { Authorization: `Bearer ${newToken}` },[m
+[32m+[m[32m              });[m
+[32m+[m[32m              return next(retryReq);[m
+[32m+[m[32m            }),[m
+[32m+[m[32m          );[m
+[32m+[m[32m        }[m
+       }[m
+       return throwError(() => error);[m
+[31m-    })[m
+[32m+[m[32m    }),[m
+   );[m
+ };[m
+[1mdiff --git a/src/app/core/services/auth-service.ts b/src/app/core/services/auth-service.ts[m
+[1mindex 075bc3e..a13c3db 100644[m
+[1m--- a/src/app/core/services/auth-service.ts[m
+[1m+++ b/src/app/core/services/auth-service.ts[m
+[36m@@ -1,79 +1,109 @@[m
+[31m-import { HttpClient } from '@angular/common/http';[m
+[31m-import { Injectable } from '@angular/core';[m
+[31m-import { Observable, tap } from 'rxjs';[m
+[31m-import * as CryptoJS from 'crypto-js';[m
+[32m+[m[32mimport { Injectable, PLATFORM_ID, inject } from '@angular/core';[m
+[32m+[m[32mimport { isPlatformBrowser } from '@angular/common';[m
+[32m+[m[32mimport { BehaviorSubject, Observable, from, map, tap } from 'rxjs';[m
+[32m+[m[32mimport { MockApiAuthService as ApiAuthService } from '../../api-mocks/services/mock-api-auth.service';[m
+[32m+[m[32mimport { LoginPayload } from '../../api-mocks/models/login-payload';[m
+[32m+[m[32mimport { TokenResponseDto } from '../../api-mocks/models/token-response-dto';[m
+[32m+[m[32mimport { UserInfoDto } from '../../api-mocks/models/user-info-dto';[m
+ [m
+ @Injectable({[m
+   providedIn: 'root',[m
+ })[m
+ export class AuthService {[m
+[31m-  constructor(private http: HttpClient) {}[m
+[32m+[m[32m  private readonly tokenKey = 'auth_token';[m
+[32m+[m[32m  private readonly refreshTokenKey = 'auth_refresh_token';[m
+[32m+[m[32m  private readonly userKey = 'auth_user';[m
+ [m
+[31m-  private readonly TEMP_SECRET_KEY = "secret key for attendance system"[m
+[32m+[m[32m  // Inyectamos PLATFORM_ID para que sea seguro usar en SSR[m
+[32m+[m[32m  private platformId = inject(PLATFORM_ID);[m
+[32m+[m[32m  private apiAuthService = inject(ApiAuthService);[m
+ [m
+[31m-  private saveData(key: string, value: string) {[m
+[31m-    const encrypted = CryptoJS.AES.encrypt(value, this.TEMP_SECRET_KEY).toString();[m
+[31m-    localStorage.setItem(key, encrypted);[m
+[31m-  }[m
+[32m+[m[32m  private _isAuthenticated$ = new BehaviorSubject<boolean>(this.hasToken());[m
+[32m+[m[32m  private _user$ = new BehaviorSubject<UserInfoDto | null>(this.getStoredUser());[m
+ [m
+[31m-  private getData(key: string): string | null {[m
+[31m-    const data = localStorage.getItem(key);[m
+[31m-    if (!data) return null;[m
+[32m+[m[32m  // Estado del Refresh Token (Movido desde el interceptor)[m
+[32m+[m[32m  public isRefreshing = false;[m
+[32m+[m[32m  public refreshTokenSubject = new BehaviorSubject<string | null>(null);[m
+ [m
+[31m-    try {[m
+[31m-      const bytes = CryptoJS.AES.decrypt(data, this.TEMP_SECRET_KEY);[m
+[31m-      return bytes.toString(CryptoJS.enc.Utf8);[m
+[31m-    } catch (e) {[m
+[31m-      console.error('Error decrypting data');[m
+[31m-      return null;[m
+[31m-    }[m
+[32m+[m[32m  login(payload: LoginPayload): Observable<TokenResponseDto> {[m
+[32m+[m[32m    return from(this.apiAuthService.apiAuthLoginPost$Json({ body: payload })).pipe([m
+[32m+[m[32m      map((response) => {[m
+[32m+[m[32m        if (!response.success || !response.data?.accessToken) {[m
+[32m+[m[32m          throw new Error('Invalid credentials');[m
+[32m+[m[32m        }[m
+[32m+[m[32m        return response.data;[m
+[32m+[m[32m      }),[m
+[32m+[m[32m      tap((authData) => this.saveSession(authData)),[m
+[32m+[m[32m    );[m
+   }[m
+ [m
+[31m-  isAuthenticated(): boolean {[m
+[31m-    return !!localStorage.getItem('token'); [m
+[31m-  }[m
+[32m+[m[32m  refreshToken(): Observable<TokenResponseDto> {[m
+[32m+[m[32m    const refreshToken = this.getRefreshToken();[m
+[32m+[m[32m    if (!refreshToken) {[m
+[32m+[m[32m      throw new Error('No refresh token available');[m
+[32m+[m[32m    }[m
+ [m
+[31m-  setRefreshToken(refreshToken: string) {[m
+[31m-    this.saveData('refreshToken', refreshToken);[m
+[32m+[m[32m    return from(this.apiAuthService.apiAuthRefreshPost$Json({ body: { refreshToken } })).pipe([m
+[32m+[m[32m      map((response) => {[m
+[32m+[m[32m        if (!response.success || !response.data?.accessToken) {[m
+[32m+[m[32m          throw new Error('Failed to refresh token');[m
+[32m+[m[32m        }[m
+[32m+[m[32m        return response.data;[m
+[32m+[m[32m      }),[m
+[32m+[m[32m      tap((authData) => this.saveSession(authData)),[m
+[32m+[m[32m    );[m
+   }[m
+ [m
+[31m-  setToken(token: string) {[m
+[31m-    this.saveData('token', token);[m
+[32m+[m[32m  logout(): void {[m
+[32m+[m[32m    if (isPlatformBrowser(this.platformId)) {[m
+[32m+[m[32m      localStorage.removeItem(this.tokenKey);[m
+[32m+[m[32m      localStorage.removeItem(this.refreshTokenKey);[m
+[32m+[m[32m      localStorage.removeItem(this.userKey);[m
+[32m+[m[32m    }[m
+[32m+[m[32m    this._isAuthenticated$.next(false);[m
+[32m+[m[32m    this._user$.next(null);[m
+   }[m
+ [m
+   getToken(): string | null {[m
+[31m-    return this.getData('token');[m
+[32m+[m[32m    if (!isPlatformBrowser(this.platformId)) return null;[m
+[32m+[m[32m    return localStorage.getItem(this.tokenKey);[m
+   }[m
+ [m
+[31m-  logout() {[m
+[31m-    localStorage.clear();[m
+[32m+[m[32m  getRefreshToken(): string | null {[m
+[32m+[m[32m    if (!isPlatformBrowser(this.platformId)) return null;[m
+[32m+[m[32m    return localStorage.getItem(this.refreshTokenKey);[m
+   }[m
+ [m
+[31m-  refreshToken(): Observable<any> {[m
+[31m-    const refreshToken = this.getData('refreshToken');[m
+[31m-    return this.http.post('https://api/auth/refresh', { refreshToken }).pipe([m
+[31m-      tap((response: any) => {[m
+[31m-        localStorage.setItem('token', response.data.token);[m
+[31m-      })[m
+[31m-    );[m
+[32m+[m[32m  hasToken(): boolean {[m
+[32m+[m[32m    return !!this.getToken();[m
+   }[m
+ [m
+[31m-  saveObjectUser(user: any) {[m
+[31m-    const userString = JSON.stringify(user);    [m
+[31m-    const encrypted = CryptoJS.AES.encrypt(userString, this.TEMP_SECRET_KEY).toString();    [m
+[31m-    localStorage.setItem('user_data', encrypted);[m
+[32m+[m[32m  getUserRole(): string | null {[m
+[32m+[m[32m    return this._user$.value?.role?.toLowerCase() ?? null;[m
+   }[m
+ [m
+[31m-  getObjectUser(): any | null {[m
+[31m-    const encryptedData = localStorage.getItem('user_data');[m
+[31m-    if (!encryptedData) return null;[m
+[32m+[m[32m  private saveSession(authData: TokenResponseDto): void {[m
+[32m+[m[32m    if (isPlatformBrowser(this.platformId)) {[m
+[32m+[m[32m      localStorage.setItem(this.tokenKey, authData.accessToken);[m
+[32m+[m[32m      if (authData.refreshToken) {[m
+[32m+[m[32m        localStorage.setItem(this.refreshTokenKey, authData.refreshToken);[m
+[32m+[m[32m      }[m
+[32m+[m[32m      if (authData.user) {[m
+[32m+[m[32m        localStorage.setItem(this.userKey, JSON.stringify(authData.user));[m
+[32m+[m[32m        this._user$.next(authData.user);[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m[32m    this._isAuthenticated$.next(true);[m
+[32m+[m[32m  }[m
+ [m
+[32m+[m[32m  private getStoredUser(): UserInfoDto | null {[m
+[32m+[m[32m    if (!isPlatformBrowser(this.platformId)) return null;[m
+[32m+[m[32m    const storedUser = localStorage.getItem(this.userKey);[m
+[32m+[m[32m    if (!storedUser) return null;[m
+     try {[m
+[31m-      const bytes = CryptoJS.AES.decrypt(encryptedData, this.TEMP_SECRET_KEY);[m
+[31m-      const decryptedString = bytes.toString(CryptoJS.enc.Utf8);[m
+[31m-      return JSON.parse(decryptedString);[m
+[31m-    } catch (e) {[m
+[31m-      console.error('Error retrieving user object: ', e);[m
+[32m+[m[32m      return JSON.parse(storedUser) as UserInfoDto;[m
+[32m+[m[32m    } catch {[m
+[32m+[m[32m      localStorage.removeItem(this.userKey);[m
+       return null;[m
+     }[m
+   }[m
