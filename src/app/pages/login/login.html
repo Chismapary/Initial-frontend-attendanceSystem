@@ -1,1 +1,62 @@
-<p>login works!</p>
+<div class="flex min-h-screen items-center justify-center bg-slate-100">
+  <div class="relative w-[1200px] h-[520px]">
+
+    <!-- Panel izquierdo -->
+    <div
+      class="absolute left-30 top-1/2 -translate-y-1/2 w-[500px] h-[360px] bg-white p-16 shadow-md border border-slate-200"
+    >
+      <h1 class="text-6xl font-bold text-slate-900">
+        Hola,
+        <br>
+        <span class="text-slate-700">Bienvenido</span>
+      </h1>
+
+      <p class="mt-8 max-w-[320px] text-base text-slate-500 leading-relaxed">
+        Inicia sesión con tu correo y contraseña
+      </p>
+
+      <a
+        pButton
+        routerLink="/"
+        label="Regresar"
+        icon="pi pi-arrow-left"
+        class="mt-8 !bg-slate-700 !border-slate-700 !hover:bg-slate-600"
+      ></a>
+    </div>
+
+    <!-- Panel login -->
+    <div
+      class="absolute right-[120px] top-1/2 -translate-y-1/2 w-[500px] bg-slate-800 p-12 rounded-lg shadow-[0_40px_80px_rgba(0,0,0,0.35)]"
+    >
+      <form class="space-y-10">
+
+        <div class="space-y-3">
+          <label class="text-base text-slate-200">Email</label>
+
+          <input
+            pInputText
+            type="email"
+            class="w-full bg-white rounded-md h-12 px-4 outline-none"
+            placeholder="correo@ejemplo.com"
+          />
+
+          <div class="h-[2px] w-full bg-slate-400"></div>
+        </div>
+
+        <div class="space-y-3">
+          <label class="text-base text-slate-200">Password</label>
+          <div class="h-[2px] w-full bg-slate-400"></div>
+        </div>
+
+        <button
+          pButton
+          type="button"
+          label="Ingresar"
+          class="w-full h-12 !bg-slate-900 !border-slate-900 !hover:bg-slate-700"
+        ></button>
+
+      </form>
+    </div>
+
+  </div>
+</div>
