@@ -33,6 +33,7 @@
         <div class="space-y-3">
           <label class="text-base text-slate-200">Email</label>
 
+          <div class="h-[2px] w-full bg-slate-400"></div>
           <input
             pInputText
             type="email"
@@ -40,21 +41,26 @@
             placeholder="correo@ejemplo.com"
           />
 
-          <div class="h-[2px] w-full bg-slate-400"></div>
+          
         </div>
 
         <div class="space-y-3">
           <label class="text-base text-slate-200">Password</label>
           <div class="h-[2px] w-full bg-slate-400"></div>
+
+          <input
+            pInputText
+            type="password"
+            class="w-full bg-white rounded-md h-12 px-4 outline-none"
+            placeholder="********"
+          />
         </div>
 
         <button
           pButton
           type="button"
-          label="Ingresar"
-          class="w-full h-12 !bg-slate-900 !border-slate-900 !hover:bg-slate-700"
-        ></button>
-
+          class="w-full h-12 !bg-slate-900 !border-slate-900 !hover:bg-slate-700 text-white"
+        >Ingresar</button>
       </form>
     </div>
 
